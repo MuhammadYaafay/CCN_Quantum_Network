@@ -1,6 +1,6 @@
 """
-visualize_routing_results.py
-Reads routing_algorithm.csv and generates plots using Matplotlib + Seaborn.
+visualize_feasibility_results.py
+Reads feasibility_results_realistic.csv and generates plots using Matplotlib + Seaborn.
 """
 
 import pandas as pd
@@ -9,15 +9,18 @@ import matplotlib.pyplot as plt
 import os
 
 # --------------------- Load Data ---------------------
-INPUT_FILE = "exports/routing_algorithm.csv"
+INPUT_FILE = "feasibility_results_realistic.csv"
 OUTPUT_DIR = "exports/plots"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 df = pd.read_csv(INPUT_FILE)
 
-# Improve readability
+# Create a readable route label
 df['route_label'] = df['src'] + "→" + df['dst']
+
+# Compute Effective Key Rate
+df['Effective_KeyRate'] = df['KeyRate_avg'] * df['Success_rate']
 
 sns.set(style="whitegrid", font_scale=1.2)
 
@@ -32,41 +35,39 @@ def save_plot(name):
 # ======================================================
 # 1. Success Rate by Routing Algorithm
 # ======================================================
-
 plt.figure(figsize=(8, 5))
 sns.barplot(
     data=df,
     x="algorithm",
-    y="success_rate",
+    y="Success_rate",
     hue="route_label",
     palette="viridis"
 )
 plt.ylabel("Success Rate")
+plt.ylim(0, 1)
 plt.title("Success Rate per Routing Algorithm")
 save_plot("success_rate_by_algorithm.png")
 
 
 # ======================================================
-# 3. Effective Key Rate
+# 2. Effective Key Rate
 # ======================================================
-
 plt.figure(figsize=(8, 5))
 sns.barplot(
     data=df,
     x="algorithm",
-    y="effective_key_bps",
+    y="Effective_KeyRate",
     hue="route_label",
     palette="cubehelix"
 )
 plt.ylabel("Effective Key Rate (bps)")
-plt.title("Effective Key Rate (Key Rate × Success Rate)")
+plt.title("Effective Key Rate per Routing Algorithm")
 save_plot("effective_key_rate.png")
 
 
 # ======================================================
-# 4. QBER (Avg)
+# 3. Average QBER
 # ======================================================
-
 plt.figure(figsize=(8, 5))
 sns.barplot(
     data=df,
@@ -76,14 +77,13 @@ sns.barplot(
     palette="rocket"
 )
 plt.ylabel("QBER (avg)")
-plt.title("QBER per Routing Algorithm")
+plt.title("Average QBER per Routing Algorithm")
 save_plot("qber_avg.png")
 
 
 # ======================================================
-# 5. QBER Variance
+# 4. QBER Variance
 # ======================================================
-
 plt.figure(figsize=(8, 5))
 sns.barplot(
     data=df,
@@ -95,25 +95,6 @@ sns.barplot(
 plt.ylabel("QBER Variance")
 plt.title("QBER Variance per Routing Algorithm")
 save_plot("qber_variance.png")
-
-
-# ======================================================
-# 6. Latency (RTT ms)
-# ======================================================
-
-plt.figure(figsize=(8, 5))
-sns.barplot(
-    data=df,
-    x="algorithm",
-    y="latency_ms_rtt",
-    hue="route_label",
-    palette="crest"
-)
-plt.ylabel("Latency (ms RTT)")
-plt.title("Latency per Routing Algorithm")
-save_plot("latency_rtt.png")
-
-
 
 
 print("\nAll plots saved to:", OUTPUT_DIR)
